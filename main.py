@@ -42,7 +42,14 @@ Text to extract from:
 
 Rules:
 - Return ONLY a JSON object with EXACTLY these keys: {list(schema.keys())}. No extra keys, no missing keys.
-- If a field cannot be found in the text, use JSON null for it.
+- Field names are HINTS about meaning, not literal words you need to find in the text. Use context
+  and common sense to interpret them. For example:
+  - "team_a" / "team_1" / "player_a" usually means the FIRST entity/participant mentioned in the text,
+    and "team_b" / "team_2" / "player_b" means the SECOND one, even if the text never uses those exact words.
+  - A field like "customer_name" could be phrased in the text as just a person's name with no label at all.
+  - Numeric or date fields may appear anywhere in the sentence, not just after a colon or label.
+- Only use JSON null for a field if it is truly impossible to determine from the text, after considering
+  context and reasonable inference. Do not default to null just because the exact field name isn't mentioned.
 - For type "date", format the value as ISO YYYY-MM-DD.
 - For type "integer", return a JSON integer (no quotes, no decimals).
 - For type "float", return a JSON number (no quotes).
